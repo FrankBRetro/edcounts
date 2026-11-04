@@ -1,0 +1,7 @@
+# build output
+*.o
+/EDCOUNTS.PRG
+/EDCNT020.PRG
+# Atari / macOS clutter
+.DS_Store
+EDCOUNTS.INF
