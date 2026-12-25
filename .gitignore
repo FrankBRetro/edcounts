@@ -1,7 +1,10 @@
 # build output
 *.o
+/build/
 /EDCOUNTS.PRG
-/EDCNT020.PRG
+/EDCNT030.PRG
+__pycache__/
 # Atari / macOS clutter
 .DS_Store
 EDCOUNTS.INF
+THEME.INF

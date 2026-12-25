@@ -1,0 +1,55 @@
+; EdCounts is a SpIDE project
+project "EdCounts"
+version "2.0"
+type c
+forms 1
+kind form
+multitask 1
+init start
+file "MAIN.FRM"
+file "DESK.FRM"
+file "ENTRY.FRM"
+file "CATS.FRM"
+file "CHART.FRM"
+file "SUMMARY.FRM"
+file "DATES.FRM"
+file "ABOUT.FRM"
+file "MAIN.C"
+file "ENTRY.C"
+file "CHARTS.C"
+file "DATA.C"
+file "PORT.C"
+menu "File"
+ item "Open...\t^O" click=m_open
+ item "Save now\t^S" click=m_save
+ line
+ item "Import..." click=m_import
+ item "Export..." click=m_export
+ item "Send to FSheet" click=m_sheet
+ line
+ item "Try with sample data" click=m_sample
+ line
+ item "Quit\t^Q" click=m_quit
+menu "Entry"
+ item "New...\t^N" click=m_new
+ item "Change...\t^E" click=m_change
+ item "Delete\t^D" click=m_delete
+ item "Undo delete\t^Z" disabled click=m_undelete
+ line
+ item "Categories and budgets...\t^K" click=m_cats
+menu "Show"
+ item "Accounts\t^L" click=m_ledger
+ item "Pie chart\t^P" click=m_pie
+ item "Spent and budget\t^B" click=m_bars
+ item "Month by month\t^T" click=m_months
+ item "Summary\t^Y" click=m_summary
+ line
+ item "Find...\t^F" click=m_find
+ item "Everything\t^A" click=m_everything
+menu "Window"
+ item "Next\t^W" click=win_menu_next
+ item "Tile" click=win_menu_tile
+ item "Cascade" click=win_menu_cascade
+ line
+ item "Icons on the desktop" checked click=m_desk
+ item "Theme..." click=theme_choose

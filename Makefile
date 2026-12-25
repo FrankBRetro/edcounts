@@ -1,46 +1,47 @@
-# EdCounts - home accounts for GEM / MultiTOS
-# Copyright (c) 2026 Francis C Bullen
-# SPDX-License-Identifier: MIT
+# EdCounts - Copyright (c) 2026 Francis C Bullen. SPDX-License-Identifier: MIT (see LICENSE)
 #
-# Cross-compile with the m68k-atari-mint toolchain (gcc + mintlib + gemlib):
-#     make
-# Native build on a MiNT system with gcc installed:
-#     make CC=gcc STRIP=strip
+#   make            EDCOUNTS.PRG (68000) and EDCNT030.PRG (68030 to 68060)
+#   make test       runs test/run.py on the simulated Atari
+#   make release    copies the programs, README.TXT and LICENSE to release/
+#   make clean
 #
-# Produces EDCOUNTS.PRG, which runs under plain TOS/GEM and MultiTOS.
+# EdCounts is a SpIDE project. It is built with spcc and spasm from the spasm
+# project beside this folder (SPASM to change that), so that all it needs is
+# this computer's C compiler. EDCOUNTS.PRJ opens in SpIDE on the Atari too.
 
-CC      = m68k-atari-mint-gcc
-STRIP   = m68k-atari-mint-strip
-CFLAGS  = -O2 -m68000 -Wall -fomit-frame-pointer
-LDFLAGS = -m68000
-LDLIBS  = -lgem -lm
+SPASM  ?= ../spasm
+PYTHON ?= python3
+BIN     = $(abspath $(SPASM))/bin
+LIB     = $(abspath $(SPASM))/lib
+SRC     = $(wildcard *.C *.H *.FRM *.IMG) EDCOUNTS.PRJ
+STACK   = 32768
+PRGS    = EDCOUNTS.PRG EDCNT030.PRG
 
-TARGET  = EDCOUNTS.PRG
-SRCS    = src/main.c src/data.c src/window.c src/dialog.c src/desktop.c \
-          src/menu.c src/ledger.c src/forms.c src/graphs.c src/summary.c \
-          src/vdiutil.c
-OBJS    = $(SRCS:.c=.o)
+all: $(PRGS)
 
-all: $(TARGET)
+FLAGS_EDCOUNTS    =
+FLAGS_EDCNT030 = -m68030
 
-$(TARGET): $(OBJS)
-	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LDLIBS)
-	$(STRIP) $@
+%.PRG: $(SRC) $(wildcard $(LIB)/*.c $(LIB)/*.h)
+	@test -x $(BIN)/spcc || $(MAKE) -C $(SPASM) tools library
+	@mkdir -p build/$*
+	@cp $(SRC) build/$*/
+	cd build/$* && $(BIN)/spform "-L$(LIB)" EDCOUNTS.PRJ
+	cd build/$* && $(BIN)/spcc $(FLAGS_$*) @BUILD.RSP
+	$(BIN)/spasm -quiet -nosym -DSTACK=$(STACK) -Ftos -tos-flags=7 -o $@ build/$*/BUILD.S
+	@ls -l $@
 
-src/%.o: src/%.c src/edcounts.h
-	$(CC) $(CFLAGS) -c $< -o $@
+test: all
+	$(PYTHON) -W ignore test/run.py "$(abspath $(SPASM))" EDCOUNTS.PRG
+	EMU_CPU=68030 $(PYTHON) -W ignore test/run.py "$(abspath $(SPASM))" EDCNT030.PRG
 
-# 68020+ build for TT / Falcon
-020: clean
-	$(MAKE) CFLAGS="-O2 -m68020-60 -Wall -fomit-frame-pointer" LDFLAGS="-m68020-60" TARGET=EDCNT020.PRG
-
-# copy the finished program(s) and docs into release/
-release: $(TARGET)
+# the program, README and LICENSE for a release
+release: all
 	mkdir -p release
-	cp $(TARGET) README.TXT LICENSE release/
-	-cp EDCNT020.PRG release/ 2>/dev/null
+	cp $(PRGS) README.TXT LICENSE release/
 
 clean:
-	rm -f $(OBJS) EDCOUNTS.PRG EDCNT020.PRG
+	rm -rf build $(PRGS)
 
-.PHONY: all clean 020 release
+
+.PHONY: all test release clean
